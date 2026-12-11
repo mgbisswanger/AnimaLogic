@@ -24,22 +24,62 @@ import androidx.compose.ui.unit.sp
 import com.example.animalogic.game.GameState
 import com.example.animalogic.game.Piece
 import com.example.animalogic.game.PieceColor
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.example.animalogic.R
+import com.example.animalogic.game.Animal
 
-// piece tile for board, holds word of animal and the colorblind accessibility shape
+// piece tile for board, shows animal image and colorblind accessibility shape
 @Composable
-fun PieceTile(piece: Piece, size: Dp, modifier: Modifier = Modifier, highlighted: Boolean = false) {
-    val textColor = if (piece.color == PieceColor.RED) Color.Black else Color.White
-    val border = if (highlighted) BorderStroke(4.dp, Color.Black) else BorderStroke(2.dp, Color.Black)
+fun PieceTile(
+    piece: Piece,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false
+) {
+    val animalImage = when (piece.animal) {
+        Animal.HIPPO -> R.drawable.animal_hippo
+        Animal.GIRAFFE -> R.drawable.animal_giraffe
+        Animal.CAMEL -> R.drawable.animal_camel
+        Animal.LION -> R.drawable.animal_lion
+    }
+
+    val border = if (highlighted)
+        BorderStroke(4.dp, Color.Black)
+    else
+        BorderStroke(2.dp, Color.Black)
+
     Box(
-        modifier = modifier.size(size).background(piece.color.color).border(border).semantics { contentDescription = piece.description + if (highlighted) " (highlighted)" else "" }, contentAlignment = Alignment.Center
+        modifier = modifier
+            .size(size)
+            .background(piece.color.color)
+            .border(border)
+            .semantics {
+                contentDescription = piece.description +
+                        if (highlighted) " (highlighted)" else ""
+            },
+        contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(piece.animal.label, fontSize = (size.value * .18f).sp)
-            Text(piece.color.symbol, color = Color.Black, fontSize = (size.value * .35f).sp )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                painter = painterResource(id = animalImage),
+                contentDescription = null,
+                modifier = Modifier.size((size.value * .62f).dp)
+            )
+
+            Text(
+                piece.color.symbol,
+                color = Color.Black,
+                fontSize = (size.value * .26f).sp,
+                lineHeight = (size.value * .30f).sp,
+                modifier = Modifier.clearAndSetSemantics { }
+            )
         }
     }
 }
-
 // 4x4 board holds the pieces and is clickable, shows colored and empty tiles, FR-05
 @Composable
 fun BoardView(game: GameState, hintCell: Pair<Int, Int>?, onCellTap: (row: Int, col: Int) -> Unit) {
