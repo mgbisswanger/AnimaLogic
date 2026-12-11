@@ -36,9 +36,20 @@ import androidx.compose.ui.text.style.TextAlign
 
 import com.example.animalogic.data.Preferences
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 @Composable
 fun MainScreen(
     soloPlay: () -> Unit, versusPlay: () -> Unit, stats: () -> Unit, modifier: Modifier = Modifier) {
+
+    // rules popup window, boolean for whether displayed
+    var showRules by remember { mutableStateOf(false) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -85,11 +96,65 @@ fun MainScreen(
             Button(onClick = stats, modifier = Modifier.width(220.dp)) {
                 Text("View Stats")
             }
+            // button for rule popup
+            Button(
+                onClick = { showRules = true },
+                modifier = Modifier.width(220.dp)
+            ) {
+                Text("Rules")
+            }
         }
         Spacer(Modifier.weight(1f))
     }
+    // display the rules popup when showRules is true
+    if (showRules) {
+        AlertDialog(
 
+            // close popup when tapping outside of it
+            onDismissRequest = { showRules = false },
 
+            // title of popup
+            title = {
+                Text("How to Play")
+            },
+
+            // display the game rules
+            text = {
+                Text(
+                    text = "Essentially there are only 3 rules to follow:\n\n" +
+
+                            "1. Only the animal “meeple” nearest to the river in each " +
+                            "row can go over the bridge (animals are not allowed to " +
+                            "shift rows or jump over each other). Also, only one " +
+                            "animal meeple can cross the river at a time (to make " +
+                            "sure there’s no stampede).\n\n" +
+
+                            "2. The next animal meeple to follow the last animal " +
+                            "meeple to cross the river has to be the same species " +
+                            "or the same color. For example, a green “Lion” animal " +
+                            "meeple could follow any other coloured “Lion” animal " +
+                            "meeple, or any green animal meeple.\n\n" +
+
+                            "3. As long as these simple rules are followed, players " +
+                            "can take as long as they like to move each animal " +
+                            "meeple across the river, one at a time, until " +
+                            "everyone is safe.",
+
+                    // enables scrolling for rule window
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                )
+            },
+
+            // button to close the popup
+            confirmButton = {
+                TextButton(
+                    onClick = { showRules = false }
+                ) {
+                    Text("Close")
+                }
+            }
+        )
+    }
 }
 
 @Preview(showBackground = true)
