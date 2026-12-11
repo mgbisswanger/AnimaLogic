@@ -61,6 +61,35 @@ class Preferences(context: Context) {
         save()
     }
 
+    // seed of the last solo puzzle, null if nothing has been saved yet
+    val savedSeed: Long?
+        get() =
+            if (sp.contains("savedSeed"))
+                sp.getLong("savedSeed", 0L)
+            else null
+
+    // place ids removed so far in the saved puzzle
+    val savedRemoved: List<Int>
+        get() = sp.getString("savedRemoved", "").orEmpty()
+            .split(",")
+            .filter { part -> part.isNotEmpty() }
+            .map { part -> part.toInt() }
+
+    // store the current solo puzzle so it can be resumed after leaving the screen
+    fun savePuzzle(seed: Long, removed: List<Int>) {
+        sp.edit {
+            putLong("savedSeed", seed)
+            putString("savedRemoved", removed.joinToString(","))
+        }
+    }
+
+    // forget the saved puzzle once its solved
+    fun clearPuzzle() {
+        sp.edit {
+            remove("savedSeed")
+            remove("savedRemoved")
+        }
+    }
     companion object {
         const val COINSPERWIN = 10
         const val HINTCOST = 5

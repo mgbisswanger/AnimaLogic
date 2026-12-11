@@ -28,15 +28,38 @@ import com.example.animalogic.data.Preferences
 import com.example.animalogic.game.GameState
 import com.example.animalogic.game.PuzzleFactory
 import kotlin.random.Random
+import androidx.compose.runtime.LaunchedEffect
 
 @Composable
 fun PuzzleScreen(prefs: Preferences, onBack: () -> Unit) {
-    var seed by rememberSaveable { mutableLongStateOf(Random.nextLong()) }
+    // start from the saved puzzle's seed if there is one, otherwise a new random puzzle
+    var seed by rememberSaveable {
+        mutableLongStateOf(prefs.savedSeed ?: Random.nextLong()) }
+
     val game = rememberSaveable(seed,
-                                saver = listSaver(
-                                    save = {it.removed}, restore = {GameState(PuzzleFactory.generate(seed), it)}
-                                )
-    ) { GameState(PuzzleFactory.generate(seed)) }
+        saver = listSaver(
+            save = { state -> state.removed },   // keep only the removed piece ids
+            restore = { removedIds -> GameState(PuzzleFactory.generate(seed),
+                                                removedIds) }
+        )
+    ) {
+        // load saved moves only if this is the saved puzzle
+        val saved = if (seed == prefs.savedSeed) prefs.savedRemoved else emptyList()
+        GameState(PuzzleFactory.generate(seed), saved)
+    }
+
+    // show the resume/restart popup only when a half-finished puzzle was loaded
+    var askResume by rememberSaveable {
+        mutableStateOf(game.removed.isNotEmpty() && !game.isComplete) }
+
+    // auto-save after every move, undo or reset and clear the save once it's solved
+    LaunchedEffect(seed, game.removed) {
+        if (game.isComplete)
+            prefs.clearPuzzle()
+        else
+            prefs.savePuzzle(seed, game.removed)
+    }
+
     var hints by rememberSaveable(seed) { mutableStateOf<Pair<Int, Int>?>(null) }
     var message by rememberSaveable(seed) { mutableStateOf("") }
     var earnedCoins by rememberSaveable(seed) { mutableStateOf<Int?>(null) }
@@ -98,5 +121,21 @@ fun PuzzleScreen(prefs: Preferences, onBack: () -> Unit) {
             Text("Main Menu")
         }
 
+    }
+
+    // asks whether to continue the saved puzzle or start it over
+    if (askResume) {
+        AlertDialog(
+            onDismissRequest = {},   // must pick an option
+            title = { Text("Puzzle in progress") },
+            text = { Text("Do you want to resume your last puzzle or restart it?") },
+            confirmButton = {
+                TextButton(onClick = { askResume = false }) { Text("Resume") }
+            },
+            dismissButton = {
+                // clears all moves on the same puzzle (auto-save picks this up)
+                TextButton(onClick = { game.reset(); askResume = false }) { Text("Restart") }
+            }
+        )
     }
 }
