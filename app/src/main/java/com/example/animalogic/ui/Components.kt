@@ -113,7 +113,8 @@ fun RemovedStrip(game: GameState) {
         Text("Removed (${game.removed.size}/16)", style = MaterialTheme.typography.labelLarge)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.clickable {game.undo()}
         ) {
             game.removed.forEach { PieceTile(Piece(it), 36.dp) }
         }

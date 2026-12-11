@@ -31,6 +31,7 @@ import kotlin.random.Random
 
 @Composable
 fun PuzzleScreen(prefs: Preferences, onBack: () -> Unit) {
+    var showNewGameDialog by rememberSaveable {mutableStateOf(false)}
     var seed by rememberSaveable { mutableLongStateOf(Random.nextLong()) }
     val game = rememberSaveable(seed,
                                 saver = listSaver(
@@ -66,18 +67,21 @@ fun PuzzleScreen(prefs: Preferences, onBack: () -> Unit) {
             OutlinedButton(onClick = { hints = null; message = ""; game.undo() }) { Text("Undo") }
             OutlinedButton(onClick = { hints = null; message = ""; game.reset() }) { Text("Reset") }
             Button(onClick = {
-                val hint = game.hint()
-                when {
-                    prefs.totalCoins < Preferences.HINTCOST ->
-                        message = "A hint costs ${Preferences.HINTCOST} coins. Solve puzzles to earn more!"
-                    hint == null ->
-                        message = "No safe move from here. Try Undo."
-                    else -> {
-                        prefs.spendCoins(Preferences.HINTCOST)   // charged only when a hint is shown, FR-13
-                        hints = hint
-                        message = ""
+                if (hints == null) {
+                    val hint = game.hint()
+                    when {
+                        prefs.totalCoins < Preferences.HINTCOST ->
+                            message = "A hint costs ${Preferences.HINTCOST} coins. Solve puzzles to earn more!"
+                        hint == null ->
+                            message = "No safe move from here. Try Undo."
+                        else -> {
+                            prefs.spendCoins(Preferences.HINTCOST)   // charged only when a hint is shown, FR-13
+                            hints = hint
+                            message = ""
+                        }
                     }
                 }
+
             }) { Text("Hint (${Preferences.HINTCOST} coins)") }
 
             // alerts for solving puzzle
@@ -93,9 +97,24 @@ fun PuzzleScreen(prefs: Preferences, onBack: () -> Unit) {
                 )
             }
         }
-
-        OutlinedButton(onClick = onBack) {
-            Text("Main Menu")
+        if (showNewGameDialog) {
+            AlertDialog(
+                onDismissRequest = {showNewGameDialog = false},
+                title = { Text("New Game") },
+                text = { Text("Are you sure you want to start a new game. Your current work will be lost.") },
+                confirmButton = {
+                    TextButton(onClick = { seed = Random.nextLong(); showNewGameDialog = false }) { Text("New Game") }
+                },
+                dismissButton = { TextButton(onClick = {showNewGameDialog = false}) { Text("Keep Playing") } }
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton (
+                onClick = { showNewGameDialog = true }
+            ) { Text("New Game")}
+            OutlinedButton(onClick = onBack) {
+                Text("Main Menu")
+            }
         }
 
     }
