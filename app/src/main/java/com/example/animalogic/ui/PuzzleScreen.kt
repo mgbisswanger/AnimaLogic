@@ -33,7 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 @Composable
 fun PuzzleScreen(prefs: Preferences, onBack: () -> Unit) {
     var showNewGameDialog by rememberSaveable {mutableStateOf(false)}
-    var seed by rememberSaveable { mutableLongStateOf(Random.nextLong()) }
+//    var seed by rememberSaveable { mutableLongStateOf(Random.nextLong()) }
     // start from the saved puzzle's seed if there is one, otherwise a new random puzzle
     var seed by rememberSaveable {
         mutableLongStateOf(prefs.savedSeed ?: Random.nextLong()) }
